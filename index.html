@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Discord Bot Control</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #10131d;
+        --panel: #191e2d;
+        --panel-light: #22293a;
+        --text: #f8f9ff;
+        --muted: #aeb7cc;
+        --line: rgba(255, 255, 255, 0.1);
+        --accent: #7685ff;
+        --accent-dark: #5e6df2;
+        --green: #45d483;
+        --red: #ff6b7a;
+        --radius: 22px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        background:
+          radial-gradient(circle at 100% 0%, rgba(118, 133, 255, 0.2), transparent 35%),
+          var(--bg);
+        color: var(--text);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+      }
+
+      button,
+      select,
+      textarea {
+        font: inherit;
+      }
+
+      button {
+        border: 0;
+        cursor: pointer;
+      }
+
+      .app {
+        width: min(100%, 760px);
+        margin: 0 auto;
+        padding: 22px 16px 36px;
+      }
+
+      .topbar,
+      .section-heading,
+      .status-row,
+      .activity-item,
+      .toggle-row {
+        display: flex;
+        align-items: center;
+      }
+
+      .topbar {
+        justify-content: space-between;
+        margin-bottom: 24px;
+      }
+
+      .eyebrow {
+        margin: 0 0 5px;
+        color: var(--accent);
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        margin-bottom: 0;
+        font-size: clamp(1.7rem, 7vw, 2.35rem);
+        letter-spacing: -0.045em;
+      }
+
+      h2 {
+        margin-bottom: 0;
+        font-size: 1.05rem;
+        letter-spacing: -0.02em;
+      }
+
+      .avatar {
+        display: grid;
+        width: 46px;
+        height: 46px;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        background: linear-gradient(135deg, #7888ff, #a56bff);
+        color: white;
+        font-size: 1.15rem;
+        font-weight: 900;
+      }
+
+      .card {
+        margin-bottom: 14px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: rgba(25, 30, 45, 0.92);
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.16);
+      }
+
+      .hero-card {
+        background:
+          linear-gradient(135deg, rgba(118, 133, 255, 0.22), transparent 55%),
+          var(--panel);
+      }
+
+      .status-row {
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .status-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: var(--green);
+        box-shadow: 0 0 0 5px rgba(69, 212, 131, 0.12);
+      }
+
+      .status-dot.offline {
+        background: var(--red);
+        box-shadow: 0 0 0 5px rgba(255, 107, 122, 0.12);
+      }
+
+      .status-value {
+        margin: 18px 0 3px;
+        font-size: 1.65rem;
+        font-weight: 850;
+        letter-spacing: -0.04em;
+      }
+
+      .muted {
+        margin-bottom: 0;
+        color: var(--muted);
+        font-size: 0.88rem;
+        line-height: 1.5;
+      }
+
+      .section-heading {
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+
+      .demo-badge {
+        padding: 5px 8px;
+        border-radius: 8px;
+        background: rgba(255, 196, 92, 0.14);
+        color: #ffd078;
+        font-size: 0.68rem;
+        font-weight: 800;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+      }
+
+      label {
+        display: block;
+        margin: 0 0 7px;
+        color: var(--muted);
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      select,
+      textarea {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        outline: none;
+        background: var(--panel-light);
+        color: var(--text);
+      }
+
+      select {
+        height: 47px;
+        padding: 0 12px;
+      }
+
+      textarea {
+        min-height: 104px;
+        resize: vertical;
+        padding: 13px;
+        line-height: 1.5;
+      }
+
+      select:focus,
+      textarea:focus {
+        border-color: var(--accent);
+      }
+
+      .field {
+        margin-bottom: 15px;
+      }
+
+      .primary-button,
+      .secondary-button,
+      .danger-button {
+        min-height: 46px;
+        border-radius: 13px;
+        padding: 0 15px;
+        font-weight: 800;
+        transition:
+          transform 160ms ease,
+          background 160ms ease;
+      }
+
+      .primary-button:active,
+      .secondary-button:active,
+      .danger-button:active {
+        transform: scale(0.98);
+      }
+
+      .primary-button {
+        width: 100%;
+        background: var(--accent);
+        color: white;
+      }
+
+      .primary-button:hover {
+        background: var(--accent-dark);
+      }
+
+      .secondary-button {
+        background: rgba(118, 133, 255, 0.14);
+        color: #cbd1ff;
+      }
+
+      .danger-button {
+        background: rgba(255, 107, 122, 0.13);
+        color: #ff9ba6;
+      }
+
+      .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .toggle-row {
+        justify-content: space-between;
+        gap: 15px;
+        min-height: 52px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .toggle-row:last-child {
+        border-bottom: 0;
+      }
+
+      .toggle-copy strong {
+        display: block;
+        margin-bottom: 3px;
+        font-size: 0.92rem;
+      }
+
+      .toggle-copy span {
+        color: var(--muted);
+        font-size: 0.78rem;
+      }
+
+      .switch {
+        position: relative;
+        flex: 0 0 auto;
+        width: 48px;
+        height: 28px;
+        border-radius: 99px;
+        background: #3a4256;
+        transition: background 160ms ease;
+      }
+
+      .switch::after {
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: white;
+        content: "";
+        transition: transform 160ms ease;
+      }
+
+      .switch.active {
+        background: var(--accent);
+      }
+
+      .switch.active::after {
+        transform: translateX(20px);
+      }
+
+      .activity-list {
+        display: grid;
+        gap: 13px;
+      }
+
+      .activity-item {
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .activity-icon {
+        display: grid;
+        width: 30px;
+        height: 30px;
+        flex: 0 0 auto;
+        place-items: center;
+        border-radius: 10px;
+        background: rgba(118, 133, 255, 0.14);
+        color: #cbd1ff;
+        font-size: 0.75rem;
+        font-weight: 900;
+      }
+
+      .activity-copy {
+        min-width: 0;
+      }
+
+      .activity-copy strong {
+        display: block;
+        overflow: hidden;
+        font-size: 0.86rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .activity-copy span {
+        display: block;
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 0.75rem;
+      }
+
+      .toast {
+        position: fixed;
+        right: 16px;
+        bottom: 18px;
+        left: 16px;
+        z-index: 5;
+        padding: 13px 15px;
+        border: 1px solid rgba(118, 133, 255, 0.45);
+        border-radius: 13px;
+        background: #252c46;
+        box-shadow: 0 14px 35px rgba(0, 0, 0, 0.3);
+        color: white;
+        font-size: 0.86rem;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(12px);
+        transition:
+          opacity 180ms ease,
+          transform 180ms ease;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (min-width: 650px) {
+        .app {
+          padding-top: 34px;
+        }
+
+        .dashboard-grid {
+          display: grid;
+          grid-template-columns: 1.1fr 0.9fr;
+          gap: 14px;
+        }
+
+        .card {
+          margin-bottom: 0;
+        }
+
+        .full-width {
+          grid-column: 1 / -1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Bot control</p>
+          <h1>Discord console</h1>
+        </div>
+        <div class="avatar" aria-hidden="true">DC</div>
+      </header>
+
+      <section class="card hero-card" aria-labelledby="status-title">
+        <div class="status-row">
+          <div class="status-label">
+            <span id="status-dot" class="status-dot"></span>
+            <span id="status-title">Bot status</span>
+          </div>
+          <button id="refresh-button" class="secondary-button" type="button">
+            Refresh
+          </button>
+        </div>
+        <p id="status-value" class="status-value">Online</p>
+        <p id="status-detail" class="muted">Demo bot is ready to receive commands.</p>
+      </section>
+
+      <div class="dashboard-grid">
+        <section class="card" aria-labelledby="message-title">
+          <div class="section-heading">
+            <h2 id="message-title">Send a message</h2>
+            <span class="demo-badge">Demo mode</span>
+          </div>
+
+          <div class="field">
+            <label for="server">Server</label>
+            <select id="server">
+              <option>My Community</option>
+              <option>Gaming Lounge</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="channel">Channel</label>
+            <select id="channel">
+              <option># general</option>
+              <option># announcements</option>
+              <option># bot-commands</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="message">Message</label>
+            <textarea
+              id="message"
+              maxlength="1000"
+              placeholder="Write a message for your Discord channel..."
+            ></textarea>
+          </div>
+
+          <button id="send-button" class="primary-button" type="button">
+            Send message
+          </button>
+        </section>
+
+        <section class="card" aria-labelledby="actions-title">
+          <div class="section-heading">
+            <h2 id="actions-title">Quick actions</h2>
+          </div>
+          <div class="quick-actions">
+            <button class="secondary-button" type="button" data-action="announce">
+              Announce
+            </button>
+            <button class="secondary-button" type="button" data-action="status">
+              Bot status
+            </button>
+            <button class="secondary-button" type="button" data-action="cleanup">
+              Clean commands
+            </button>
+            <button class="danger-button" type="button" data-action="pause">
+              Pause bot
+            </button>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="settings-title">
+          <div class="section-heading">
+            <h2 id="settings-title">Bot settings</h2>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-copy">
+              <strong>Welcome messages</strong>
+              <span>Greet new members automatically</span>
+            </div>
+            <button class="switch active" type="button" aria-pressed="true" data-setting="welcome"></button>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-copy">
+              <strong>Moderation alerts</strong>
+              <span>Notify moderators about flagged messages</span>
+            </div>
+            <button class="switch active" type="button" aria-pressed="true" data-setting="moderation"></button>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-copy">
+              <strong>Auto replies</strong>
+              <span>Respond to configured keywords</span>
+            </div>
+            <button class="switch" type="button" aria-pressed="false" data-setting="replies"></button>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="activity-title">
+          <div class="section-heading">
+            <h2 id="activity-title">Recent activity</h2>
+          </div>
+          <div id="activity-list" class="activity-list">
+            <div class="activity-item">
+              <div class="activity-icon">ON</div>
+              <div class="activity-copy">
+                <strong>Bot started successfully</strong>
+                <span>Just now</span>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon">#</div>
+              <div class="activity-copy">
+                <strong>Connected to # general</strong>
+                <span>2 minutes ago</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </main>
+
+    <script>
+      const toast = document.getElementById("toast");
+      const activityList = document.getElementById("activity-list");
+      const statusValue = document.getElementById("status-value");
+      const statusDetail = document.getElementById("status-detail");
+      const statusDot = document.getElementById("status-dot");
+      let toastTimer;
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+      }
+
+      function addActivity(title, icon = "OK") {
+        const item = document.createElement("div");
+        item.className = "activity-item";
+        item.innerHTML = `
+          <div class="activity-icon">${icon}</div>
+          <div class="activity-copy">
+            <strong>${title}</strong>
+            <span>Just now</span>
+          </div>
+        `;
+        activityList.prepend(item);
+        while (activityList.children.length > 4) {
+          activityList.lastElementChild.remove();
+        }
+      }
+
+      document.getElementById("send-button").addEventListener("click", () => {
+        const message = document.getElementById("message").value.trim();
+        const channel = document.getElementById("channel").value;
+
+        if (!message) {
+          showToast("Write a message before sending.");
+          return;
+        }
+
+        addActivity(`Message queued for ${channel}`, "↑");
+        document.getElementById("message").value = "";
+        showToast("Demo message sent. Connect a backend to reach Discord.");
+      });
+
+      document.getElementById("refresh-button").addEventListener("click", () => {
+        statusValue.textContent = "Online";
+        statusDetail.textContent = "Demo bot is ready to receive commands.";
+        statusDot.classList.remove("offline");
+        showToast("Bot status refreshed.");
+      });
+
+      document.querySelectorAll("[data-action]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const action = button.dataset.action;
+          const labels = {
+            announce: "Announcement action opened.",
+            status: "Bot status: online in demo mode.",
+            cleanup: "Cleanup action queued.",
+            pause: "Pause action is simulated in demo mode.",
+          };
+          addActivity(labels[action], action === "pause" ? "!" : "•");
+          showToast(labels[action]);
+        });
+      });
+
+      document.querySelectorAll("[data-setting]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const enabled = button.classList.toggle("active");
+          button.setAttribute("aria-pressed", String(enabled));
+          showToast(`${button.dataset.setting} ${enabled ? "enabled" : "disabled"}.`);
+        });
+      });
+
+      /*
+        SECURITY NOTE:
+        Do not put DISCORD_TOKEN in this file. When you connect a Replit
+        backend later, replace the demo handlers with fetch() requests to
+        your server, for example:
+
+        fetch("/api/bot/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ channelId, message })
+        });
+
+        Keep the Discord token in Replit Secrets as DISCORD_TOKEN and use it
+        only on the server.
+      */
+    </script>
+  </body>
+</html>
